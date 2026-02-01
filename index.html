@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0a0c">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Sub-Zero MK2 | Marketplace</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* --- GLOBAL STYLES --- */
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; } 
+
+        body, html { 
+            margin: 0; padding: 0; 
+            height: 100dvh; 
+            width: 100%;
+            background: #0a0a0c; 
+            color: white; 
+            font-family: 'Inter', sans-serif; 
+            overflow: hidden; 
+            display: flex;
+            flex-direction: column; 
+        }
+
+        /* --- INDICATORS --- */
+        .online-indicator { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 15px; font-family: 'Inter', sans-serif; font-weight: bold; color: var(--sys-green); }
+        .dot { width: 10px; height: 10px; background-color: var(--sys-green); border-radius: 50%; box-shadow: 0 0 10px var(--sys-green); animation: pulse-green 2s infinite; }
+        @keyframes pulse-green { 0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(68, 255, 68, 0.7); } 70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(68, 255, 68, 0); } 100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(68, 255, 68, 0); } }
+        
+        /* ADMIN ANIMATION */
+        .leader-text { 
+            font-family: 'Inter', sans-serif; 
+            font-weight: 900; 
+            text-transform: uppercase; 
+            letter-spacing: 2px; 
+            animation: leader-pulse 1.5s infinite alternate; 
+        }
+        @keyframes leader-pulse { 
+            from { text-shadow: 0 0 5px currentColor; opacity: 0.8; } 
+            to { text-shadow: 0 0 20px currentColor, 0 0 5px white; opacity: 1; transform: scale(1.05); } 
+        }
+
+        header {
+            flex: 0 0 auto; 
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 15px; background: #0a0a0c; border-bottom: 1px solid #222;
+            z-index: 100;
+        }
+
+        .msg-icon-btn {
+            position: relative;
+            background: none; border: none; color: white; cursor: pointer;
+            padding: 5px;
+        }
+        .badge {
+            position: absolute; top: 0; right: 0;
+            background: red; color: white;
+            font-size: 10px; font-weight: bold;
+            width: 16px; height: 16px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            display: none; 
+        }
+        .badge.active { display: flex; }
+
+        #room-bar {
+            flex: 0 0 auto;
+            display: flex; gap: 10px; padding: 10px; overflow-x: auto;
+            background: #0a0a0c; border-bottom: 1px solid #222;
+            white-space: nowrap;
+        }
+
+        .room-btn { position: relative; padding: 10px; cursor: pointer; color: #666; font-weight: bold; transition: 0.3s; }
+        .room-btn.active { color: var(--ice); }
+        .room-dot { 
+            position: absolute; top: 5px; right: 0px; 
+            width: 8px; height: 8px; 
+            background: var(--sys-green); border-radius: 50%; 
+            box-shadow: 0 0 5px var(--sys-green);
+            display: none; 
+        }
+
+        #chat {
+            flex: 1 1 auto; 
+            overflow-y: auto; 
+            overflow-x: hidden;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            position: relative;
+            padding-bottom: 120px;
+        }
+
+        #bottom-area {
+            flex: 0 0 auto;
+            width: 100%;
+            background: #0a0a0c;
+            border-top: 1px solid #222;
+            padding: 10px;
+            padding-bottom: max(15px, env(safe-area-inset-bottom));
+            z-index: 2000;
+            position: fixed; bottom: 0; left: 0;
+        }
+
+        #input-bar { display: flex; gap: 10px; width: 100%; }
+        
+        .chat-row {
+            display: flex;
+            align-items: flex-end;
+            margin-bottom: 10px;
+            width: 100%;
+        }
+        .chat-row.me { justify-content: flex-end; }
+        .chat-row.other { justify-content: flex-start; }
+
+        .chat-avatar {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            margin-right: 10px;
+            object-fit: cover;
+            border: 1px solid #333;
+            flex-shrink: 0;
+            cursor: pointer;
+            background: #222;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .msg {
+            max-width: 88%;
+            width: auto;
+            word-wrap: break-word;
+            margin-bottom: 10px;
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            color: #eee;
+            position: relative;
+            flex-shrink: 0;
+        }
+        .msg.me { align-self: flex-end; background: rgba(0, 100, 255, 0.1); border-bottom-right-radius: 2px; }
+        .msg:not(.me) { align-self: flex-start; border-bottom-left-radius: 2px; }
+
+        .header-avatar {
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            object-fit: cover;
+            cursor: pointer;
+            border: 2px solid var(--ice);
+            margin-right: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #222;
+        }
+
+        .profile-pic-large {
+            width: 100px; height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--ice);
+            margin-bottom: 15px;
+            background: #222;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px auto;
+        }
+        
+        .header-icon {
+            font-size: 28px;
+            color: #fff;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .bio-input {
+            width: 100%;
+            background: #111;
+            border: 1px solid #333;
+            color: #eee;
+            padding: 10px;
+            border-radius: 8px;
+            resize: none;
+            height: 80px;
+            margin-top: 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            outline: none;
+        }
+        .bio-input:focus { border-color: var(--ice); }
+
+        #sell-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 6000; display: none; align-items: center; justify-content: center; backdrop-filter: blur(10px); }
+        
+        #open-sell-btn { 
+            display: none; background: linear-gradient(135deg, var(--sys-yellow), #ffaa00); color: #000; 
+            font-weight: 900; font-size: 24px; border: none; width: 45px; height: 45px; border-radius: 12px; margin-right: 5px; cursor: pointer; box-shadow: 0 0 15px rgba(255, 200, 0, 0.3); transition: 0.2s; 
+        }
+        #open-sell-btn:active { transform: scale(0.95); }
+
+        .type-btn { flex: 1; padding: 12px; border-radius: 10px; font-weight: bold; cursor: pointer; border: 1px solid #333; background: #111; color: #666; transition: 0.3s; font-family: 'Inter', sans-serif; }
+        .type-btn.active-wts { background: rgba(68, 255, 68, 0.1); color: var(--sys-green); border: 1px solid var(--sys-green); box-shadow: 0 0 15px rgba(68, 255, 68, 0.2); }
+        .type-btn.active-wtb { background: rgba(255, 68, 68, 0.1); color: var(--sys-red); border: 1px solid var(--sys-red); box-shadow: 0 0 15px rgba(255, 68, 68, 0.2); }
+
+        /* MARKET CARD */
+        .product-card {
+            background: linear-gradient(145deg, #161b22, #0d1117);
+            border: 1px solid #30363d;
+            border-radius: 18px;
+            padding: 20px;
+            margin: 15px 0;
+            position: relative;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+            width: 100%;
+            max-width: 450px;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+        .product-card:active { transform: scale(0.98); }
+
+        .card-tag { 
+            font-size: 10px; font-weight: 900; padding: 5px 12px; border-radius: 50px; position: absolute; top: 15px; right: 15px; text-transform: uppercase; letter-spacing: 1px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+        }
+        .tag-wts { color: var(--sys-green); border-color: var(--sys-green); }
+        .tag-wtb { color: var(--sys-red); border-color: var(--sys-red); }
+
+        .card-title { font-size: 18px; font-weight: 800; color: #fff; display: block; margin-bottom: 5px; padding-right: 60px; word-wrap: break-word; }
+        .card-price-tag { font-family: 'Inter', sans-serif; font-size: 22px; font-weight: 900; color: var(--sys-yellow); display: block; margin-bottom: 12px; }
+        .card-desc { font-size: 14px; color: #8b949e; margin-bottom: 15px; display: block; padding-top: 12px; border-top: 1px solid #30363d; line-height: 1.5; word-wrap: break-word; }
+        
+        .seller-info { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #484f58; font-weight: 600; margin-bottom: 15px; }
+
+        .market-contact-btn {
+            width: 100%; padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; font-weight: 800; font-size: 12px; letter-spacing: 1px; cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 8px; text-transform: uppercase;
+        }
+        .market-contact-btn:hover { background: white; color: black; }
+        
+        .card-del-btn {
+            position: absolute; top: 50px; right: 15px; width: 32px; height: 32px; background: rgba(255, 68, 68, 0.1); color: #ff4444; border: 1px solid rgba(255,68,68,0.2); border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s;
+        }
+
+        #toast {
+            visibility: hidden; min-width: 200px; background-color: var(--sys-green); color: #000; text-align: center; border-radius: 50px; padding: 12px; position: fixed; z-index: 9999; left: 50%; top: 20px; transform: translateX(-50%); font-weight: bold; box-shadow: 0 0 20px rgba(68, 255, 68, 0.4); opacity: 0; transition: opacity 0.5s, top 0.5s;
+        }
+        #toast.show { visibility: visible; opacity: 1; top: 60px; }
+
+        .hidden { display: none !important; }
+        #msg-in { flex: 1; padding: 12px 15px; border-radius: 25px; border: 1px solid #333; background: #111; color: white; outline: none; font-size: 16px; }
+        .send-btn { padding: 0 20px; border-radius: 25px; border: none; background: var(--ice); color: black; font-weight: 900; cursor: pointer; }
+        
+        input[type="color"] { -webkit-appearance: none; border: none; width: 100%; height: 40px; border-radius: 8px; cursor: pointer; background: none; }
+        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        input[type="color"]::-webkit-color-swatch { border: 1px solid #333; border-radius: 8px; }
+
+        .sys-small { 
+            align-self: center !important; font-size: 11px !important; font-weight: 800 !important; margin: 10px 0 !important; text-transform: uppercase !important; letter-spacing: 1.5px !important; text-align: center !important; display: block !important; width: 100% !important;
+        }
+
+        #ban-overlay { position: fixed; inset: 0; background: #2a0505; z-index: 9999; display: none; align-items: center; justify-content: center; flex-direction: column; text-align: center; color: #ff4444; }
+        #unban-overlay { position: fixed; inset: 0; background: #052a05; z-index: 9999; display: none; align-items: center; justify-content: center; flex-direction: column; text-align: center; color: #44ff44; }
+
+        /* SOCIAL OVERLAY */
+        #social-overlay { position: fixed; inset: 0; background: #050505; z-index: 5500; display: none; flex-direction: column; }
+        .social-header { padding: 20px; border-bottom: 1px solid #222; display: flex; justify-content: space-between; align-items: center; background: #0a0a0c; }
+        .social-tabs { display: flex; background: #111; padding: 5px; margin: 10px; border-radius: 12px; border: 1px solid #222; }
+        .s-tab { flex: 1; padding: 10px; text-align: center; font-size: 12px; font-weight: bold; color: #666; cursor: pointer; border-radius: 8px; transition: 0.3s; }
+        .s-tab.active { background: #222; color: white; }
+        .s-tab-badge { background: var(--sys-red); color: white; font-size: 9px; padding: 2px 5px; border-radius: 10px; margin-left: 5px; vertical-align: middle; display: none; }
+        .social-content { flex: 1; overflow-y: auto; padding: 15px; }
+        
+        .user-list-item { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.03); border: 1px solid #222; padding: 12px; border-radius: 12px; margin-bottom: 10px; }
+        .u-info { display: flex; align-items: center; gap: 10px; }
+        .u-actions { display: flex; gap: 5px; }
+        .act-btn { width: 30px; height: 30px; border-radius: 8px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .btn-msg { background: var(--ice); color: black; }
+        .btn-block { background: rgba(255,68,68,0.1); color: #ff4444; border: 1px solid rgba(255,68,68,0.2); }
+        .btn-del { background: #222; color: #888; border: 1px solid #333; }
+        .req-btn-acc { background: rgba(68,255,68,0.2); color: var(--sys-green); width: auto; padding: 0 10px; font-weight: bold; border: 1px solid var(--sys-green); }
+        .req-btn-dec { background: rgba(255,68,68,0.2); color: var(--sys-red); width: auto; padding: 0 10px; font-weight: bold; border: 1px solid var(--sys-red); }
+
+        #add-friend-box { display: flex; gap: 10px; margin-bottom: 20px; }
+        #add-friend-in { flex: 1; padding: 12px; background: #111; border: 1px solid #333; color: white; border-radius: 8px; outline: none; }
+        #add-friend-btn { padding: 0 20px; background: var(--sys-green); color: black; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+
+        /* VOUCH UI */
+        .stars-display { color: var(--sys-yellow); font-size: 14px; margin-bottom: 5px; }
+        .review-box { max-height: 200px; overflow-y: auto; background: #000; padding: 10px; border-radius: 8px; border: 1px solid #333; margin-top: 10px; }
+        .review-item { padding: 8px; border-bottom: 1px solid #222; font-size: 12px; position:relative; }
+        .review-item.verified { border-left: 3px solid var(--sys-green); background: rgba(0,255,0,0.05); }
+        .review-author { font-weight: bold; color: var(--ice); margin-right: 5px; }
+        .star-input span { font-size: 30px; cursor: pointer; color: #333; transition: 0.2s; }
+        .star-input span.hovered, .star-input span.selected { color: var(--sys-yellow); }
+        .review-del-btn { position: absolute; right: 5px; top: 5px; color: #ff4444; cursor: pointer; font-size: 16px; }
+
+        /* IMPROVED TYPING INDICATOR (CLEAN) */
+        #typing-indicator {
+            position: fixed; bottom: 85px; left: 50%; transform: translateX(-50%);
+            background: transparent; 
+            color: rgba(255,255,255,0.6); /* Sehr dezenter Text */
+            padding: 0; border: none;
+            font-size: 11px; z-index: 4000; display: none; 
+            font-weight: 500; font-style: italic; 
+            text-shadow: 0 1px 2px #000;
+            pointer-events: none;
+            animation: fadeIn 0.3s;
+        }
+
+        /* REPLY PREVIEW FIXED */
+        #reply-preview {
+            display: none; align-items: center; justify-content: space-between;
+            background: rgba(255,255,255,0.1); padding: 8px 15px;
+            border-radius: 12px; margin-bottom: 5px; color: #ccc; font-size: 12px;
+            border-left: 3px solid var(--ice);
+        }
+
+        /* HELP MESSAGE STYLING (FIXED) */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .system-help-msg {
+            background: linear-gradient(135deg, rgba(42, 5, 5, 0.95), rgba(10,0,0,0.95)) !important;
+            border: 1px solid #ff3333 !important;
+            color: #ffaaaa !important;
+            width: 100%;
+            max-width: 400px;
+            animation: fadeIn 0.2s ease-out; /* Kein Wackeln mehr */
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+            padding: 0 !important;
+            overflow: hidden;
+            border-radius: 12px !important;
+            margin: 10px 0; /* Abstand im Fluss */
+        }
+        .sys-header { 
+            font-weight: 900; letter-spacing: 2px; color: #ff5555; 
+            background: rgba(255,0,0,0.2); padding: 12px; 
+            text-align: center; border-bottom: 1px solid #550000; 
+        }
+        .cmd-list { padding: 15px; }
+        .cmd-row { display: flex; justify-content: space-between; font-family: 'Courier New', monospace; font-size: 11px; padding: 6px 0; border-bottom: 1px solid rgba(255,50,50,0.1); }
+        .cmd-row:last-child { border-bottom: none; }
+        .cmd-row span:first-child { color: #fff; font-weight: bold; }
+
+        /* DM REQUEST BANNER */
+        .dm-req-banner {
+            width: 100%; background: #1a1a1a; border-bottom: 1px solid #333; padding: 10px;
+            text-align: center; font-size: 12px; color: #aaa; font-weight: bold;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+    <div id="global-announcement" style="position: fixed; top: 0; width: 100%; padding: 12px; background: red; color: white; text-align: center; display: none; z-index: 9999; font-weight: 900; box-shadow: 0 0 20px rgba(255,0,0,0.5);"></div>
+    <div id="toast">Settings Saved!</div>
+
+    <div id="typing-indicator"></div>
+
+    <div id="ban-overlay">
+        <span class="material-icons" style="font-size: 80px; margin-bottom:20px;">gavel</span>
+        <h1 style="margin:0; font-size:32px; letter-spacing:5px;">BANNED</h1>
+        <p style="color:#ff8888; margin-top:10px;">Your access has been revoked.</p>
+        <div id="ban-timer" style="margin-top:20px; padding:10px 20px; border:1px solid #f00; border-radius:10px;">Checking...</div>
+    </div>
+    
+    <div id="unban-overlay">
+        <span class="material-icons" style="font-size: 80px; margin-bottom:20px;">check_circle</span>
+        <h1 style="margin:0; font-size:32px; letter-spacing:5px;">UNBANNED</h1>
+        <p style="color:#88ff88; margin-top:10px;">Welcome back.</p>
+    </div>
+
+    <div id="social-overlay">
+        <div class="social-header">
+            <h2 style="margin:0; font-size:18px; letter-spacing:1px;">SOCIAL HUB</h2>
+            <span class="material-icons" onclick="closeMessenger()" style="cursor:pointer; padding:5px;">close</span>
+        </div>
+        
+        <div class="social-tabs">
+            <div class="s-tab active" onclick="switchSocialTab('friends')">FRIENDS</div>
+            <div class="s-tab" onclick="switchSocialTab('requests')">REQUESTS <span id="req-badge" class="s-tab-badge">0</span></div>
+            <div class="s-tab" onclick="switchSocialTab('blocked')">BLOCKED</div>
+        </div>
+
+        <div class="social-content">
+            <div id="view-friends">
+                <div id="add-friend-box">
+                    <input type="text" id="add-friend-in" placeholder="Username#1234">
+                    <button id="add-friend-btn" onclick="sendFriendRequest()">ADD</button>
+                </div>
+                <div style="font-size:10px; font-weight:bold; color:#666; margin-bottom:10px;">MY CONTACTS</div>
+                <div id="friends-list-container"></div>
+            </div>
+            <div id="view-requests" class="hidden">
+                 <div style="font-size:10px; font-weight:bold; color:#666; margin-bottom:10px;">INCOMING REQUESTS</div>
+                 <div id="requests-list-container"></div>
+            </div>
+            <div id="view-blocked" class="hidden">
+                 <div style="font-size:10px; font-weight:bold; color:#666; margin-bottom:10px;">BLOCKED USERS</div>
+                 <div id="blocked-list-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="sell-modal">
+        <div class="auth-card" style="border: 1px solid #333; width: 90%; max-width: 380px; background:#0a0c10; padding:25px;">
+            <h2 style="color:#fff; margin-bottom:20px; margin-top:0; font-size:18px; letter-spacing:1px;">NEW LISTING</h2>
+            <div style="display:flex; gap:10px; margin-bottom:20px;">
+                <button id="type-wts" class="type-btn active-wts" onclick="setListingType('WTS')">SELL (WTS)</button>
+                <button id="type-wtb" class="type-btn" onclick="setListingType('WTB')">BUY (WTB)</button>
+            </div>
+            <label class="field-label" style="color:#888; margin-top:0;">PRODUCT</label>
+            <input type="text" id="sell-title" placeholder="Product Name" maxlength="40" style="background:#161b22; border:1px solid #333; color:white; font-weight:bold;">
+            <label class="field-label" style="color:#888;">PRICE</label>
+            <input type="text" id="sell-price" placeholder="Price (with currency)" maxlength="20" style="background:#161b22; border:1px solid #333; color:var(--sys-yellow); font-weight:bold;">
+            <label class="field-label" style="color:#888;">DESCRIPTION (OPTIONAL)</label>
+            <textarea id="sell-desc" placeholder="Condition, Location..." style="width:100%; background:#161b22; border:1px solid #333; color:#aaa; border-radius:10px; padding:12px; font-family:'Inter'; height:100px; resize:none; outline:none; box-sizing: border-box; font-size:14px; line-height:1.4;"></textarea>
+            <div style="display:flex; gap:10px; margin-top:20px;">
+                <button onclick="submitListing()" style="flex:2; padding:14px; background:white; border:none; border-radius:10px; font-weight:900; cursor:pointer; color:#000;">POST NOW</button>
+                <button onclick="closeSellModal()" style="flex:1; background:transparent; border:1px solid #333; color:#666; border-radius:10px; cursor:pointer; font-weight:bold;">CANCEL</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="profile-overlay" onclick="closeProfile()">
+        <div class="profile-card" onclick="event.stopPropagation()" style="max-height:80vh; overflow-y:auto;">
+            <div id="p-avatar-container" style="text-align:center;">
+                <div id="p-avatar-display" class="profile-pic-large">
+                    <span class="material-icons" style="font-size: 50px; color: #fff;">person</span>
+                </div>
+            </div>
+
+            <h2 id="p-name" style="margin:0; color:var(--ice);">Name</h2>
+            <div id="p-custom-status" style="font-size:12px; color:var(--sys-green); margin-bottom:5px;">Status...</div>
+            <div id="p-stars" class="stars-display">⭐⭐⭐⭐⭐ (0)</div>
+            
+            <div id="p-edit-section" style="display:none; text-align:left; margin-bottom:15px;">
+                <label style="color:#888; font-size:11px; font-weight:bold;">YOUR COLOR</label>
+                <input type="color" id="p-color-picker" style="margin-bottom:10px;">
+            </div>
+
+            <div id="p-rank-container" style="font-size:11px; text-align:left; margin-bottom:5px;">
+                <span id="p-level-label">Level</span> <span id="p-level">1</span>
+            </div>
+            <div class="xp-bar"><div id="p-xp-fill" class="xp-fill"></div></div>
+            
+            <div id="p-bio-display" class="profile-bio"></div>
+            <textarea id="p-bio-edit" class="bio-input" style="display:none;" placeholder="Write your bio here..."></textarea>
+
+            <div class="profile-stats">
+                <div><b id="p-msgs">0</b><br>Messages</div>
+                <div><b id="p-joined">?</b><br>Joined</div>
+            </div>
+            
+            <div id="vouch-section" style="margin-top:20px; text-align:left;">
+                <h3 style="font-size:12px; color:#888;">REVIEWS</h3>
+                <div id="p-review-list" class="review-box">
+                    <div style="color:#666; text-align:center;">Loading...</div>
+                </div>
+                
+                <div id="rate-ui" style="margin-top:15px; border-top:1px solid #333; padding-top:10px; display:none;">
+                    <div style="font-size:12px; font-weight:bold; margin-bottom:5px;">RATE USER</div>
+                    <div class="star-input" id="star-input">
+                        <span onclick="setRating(1)">★</span>
+                        <span onclick="setRating(2)">★</span>
+                        <span onclick="setRating(3)">★</span>
+                        <span onclick="setRating(4)">★</span>
+                        <span onclick="setRating(5)">★</span>
+                    </div>
+                    
+                    <div id="admin-trust-box" style="display:none; margin:10px 0; font-size:11px; color:var(--sys-green); font-weight:bold;">
+                        <input type="checkbox" id="verify-check" style="vertical-align:middle;"> <label for="verify-check">MARK AS TRUSTED / VERIFIED</label>
+                    </div>
+
+                    <input type="hidden" id="rating-val" value="0">
+                    <input type="text" id="rating-text" placeholder="Comment..." style="width:100%; background:#111; border:1px solid #333; color:#fff; padding:8px; border-radius:5px; margin-top:5px;">
+                    <button id="submit-rate-btn" onclick="submitRating()" style="width:100%; margin-top:5px; background:var(--ice); border:none; padding:8px; border-radius:5px; font-weight:bold; cursor:pointer;">SUBMIT REVIEW</button>
+                </div>
+            </div>
+
+            <div id="profile-actions" style="margin-top:20px; display:flex; gap:10px;">
+                <button id="p-action-btn" style="flex:1; padding:10px; border-radius:10px; border:none; background:var(--ice); font-weight:bold;">Message</button>
+                <button id="p-add-friend-btn" onclick="friendFromProfile()" style="flex:1; padding:10px; border-radius:10px; border:1px solid #444; background:transparent; color:var(--sys-green);">+Add</button>
+                <button id="p-block-btn" onclick="blockFromProfile()" style="flex:1; padding:10px; border-radius:10px; border:1px solid #444; background:transparent; color:var(--sys-red);">Block</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="auth-screen" style="position:fixed; inset:0; background:#000; z-index:5000; display:flex; align-items:center; justify-content:center;">
+        <div class="auth-card" style="background:#111; padding:30px; border-radius:20px; width:90%; max-width:350px; text-align:center; border:1px solid #333;">
+            <h2 id="auth-title">LOGIN</h2>
+            <div class="online-indicator"><div class="dot"></div><span id="auth-online-counter">0/150</span></div>
+            <input type="text" id="l-user" placeholder="Username" oninput="checkNameAvailability()" style="width:100%; padding:12px; margin-bottom:10px; background:#000; border:1px solid #333; color:#fff; border-radius:8px;">
+            <span id="name-status" style="font-size:12px; display:block; margin-bottom:10px;"></span>
+            <input type="password" id="l-pass" placeholder="Password" style="width:100%; padding:12px; margin-bottom:10px; background:#000; border:1px solid #333; color:#fff; border-radius:8px;">
+            <div id="confirm-box" style="display:none;"><input type="password" id="l-pass-confirm" placeholder="Confirm Password" style="width:100%; padding:12px; margin-bottom:10px; background:#000; border:1px solid #333; color:#fff; border-radius:8px;"></div>
+            <button id="btn-login" onclick="authAction()" style="width:100%; padding:12px; background:var(--ice); border:none; border-radius:10px; font-weight:bold; cursor:pointer; color:#000;">LOGIN</button>
+            <p id="toggle-auth" onclick="showRegUI()" style="color:var(--ice); cursor:pointer; margin-top:15px; font-size:13px;">Create Account</p>
+            <p id="auth-err" style="color:#ff4444; font-size:12px;"></p>
+            
+            <div id="reset-reason-display" style="display:none; margin-top: 15px; padding: 10px; background: rgba(255, 68, 68, 0.1); border: 1px solid #ff4444; border-radius: 10px; color: #ff4444; font-size: 11px; font-weight: bold; text-transform: uppercase;"></div>
+        </div>
+    </div>
+
+    <header>
+        <div style="display:flex; align-items:center; gap:10px;">
+            <div class="logo" onclick="toggleTheme()">SUB-ZERO</div>
+            <div class="online-indicator" style="font-size:10px; margin-bottom:0;">
+                <div class="dot" style="width:6px; height:6px;"></div>
+                <span id="header-online-counter">0/150</span>
+            </div>
+        </div>
+        <div style="display:flex; gap:15px; align-items:center;">
+            <button class="msg-icon-btn" onclick="openMessenger()">
+                <span class="material-icons">forum</span>
+                <div id="global-badge" class="badge">0</div>
+            </button>
+            <div onclick="openMyProfile()" style="display:flex; align-items:center;">
+                <div id="header-pfp" class="header-avatar">
+                    <span class="material-icons" style="font-size: 20px; color: #fff;">person</span>
+                </div>
+            </div>
+            <span class="material-icons" style="color:var(--sys-red); cursor:pointer;" onclick="logout('MANUAL LOGOUT')">logout</span>
+        </div>
+    </header>
+
+    <div id="room-bar">
+        <div class="room-btn active" onclick="switchRoom('Main', this)">Main<div class="room-dot" id="dot-Main"></div></div>
+        <div class="room-btn" onclick="switchRoom('English', this)">English🇺🇸<div class="room-dot" id="dot-English"></div></div>
+        <div class="room-btn" onclick="switchRoom('German', this)">German🇩🇪<div class="room-dot" id="dot-German"></div></div>
+        <div class="room-btn" onclick="switchRoom('Buy & Sell', this)">Buy & Sell<div class="room-dot" id="dot-Buy-&-Sell"></div></div>
+        <div class="room-btn" onclick="switchRoom('News & Updates', this)">News & Updates<div class="room-dot" id="dot-News-&-Updates"></div></div>
+        <div id="active-dm-tag" class="room-btn hidden" style="color:var(--sys-green)">DM</div>
+    </div>
+
+    <div id="chat"></div>
+    
+    <div id="bottom-area">
+        <div id="reply-preview">
+            <span>Replying to <strong id="reply-user"></strong></span>
+            <span class="material-icons" onclick="cancelReply()" style="cursor:pointer; font-size:16px;">close</span>
+        </div>
+        <div id="input-bar">
+            <button id="open-sell-btn" onclick="openSellModal()">+</button>
+            <input type="text" id="msg-in" placeholder="Write message..." autocomplete="off" oninput="sendTyping()">
+            <button class="send-btn" onclick="send()">SENT</button>
+        </div>
+    </div>
+
+    <div id="admin-panel" style="display: none; position: fixed; bottom: 80px; right: 15px; z-index: 3000;">
+        <button class="admin-btn" onclick="triggerGlobalAlert()" style="background: red; color: white; border: none; width: 45px; height: 45px; border-radius: 50%; cursor: pointer; box-shadow: 0 0 15px rgba(255,0,0,0.5);"><span class="material-icons">campaign</span></button>
+    </div>
+
+    <script>
+        const API = "https://subzero-hc18.onrender.com";
+        const storageKey = 'sz_v_active';
+        const banKey = 'sz_ip_locked';
+        let session = JSON.parse(localStorage.getItem(storageKey)) || null;
+        let currentRoom = "Main", isDM = false, dmTarget = null, onlineUsers = [], lastMsgCounts = {}, currentResetId = null;
+        let themes = ['', 'theme-fire', 'theme-matrix', 'theme-gold'], currentThemeIdx = parseInt(localStorage.getItem('sz_theme_idx')) || 0;
+        let replyData = null;
+        let listingType = 'WTS';
+        let currentAuthMode = 'login';
+        
+        let myFriends = [];
+        let myBlocked = JSON.parse(localStorage.getItem('sz_blocked_list')) || [];
+        let pendingRequests = [];
+        let currentSocialTab = 'friends';
+        let localHelpMessages = [];
+        
+        // BAN TIMER VAR
+        let banInterval = null;
+
+        document.body.className = themes[currentThemeIdx];
+        
+        if(localStorage.getItem(banKey) === 'true') document.getElementById('ban-overlay').style.display = 'flex';
+
+        const savedReason = localStorage.getItem('sz_reset_reason');
+        if(savedReason) {
+            const reasonBox = document.getElementById('reset-reason-display');
+            reasonBox.innerText = "LOGOUT REASON: " + savedReason;
+            reasonBox.style.display = 'block';
+            localStorage.removeItem('sz_reset_reason');
+        }
+        
+        // START LOGIN POLLING
+        pollLoginUpdates();
+
+        if(session) { 
+            document.getElementById('auth-screen').style.display = 'none'; 
+            if(session.isAdmin) document.getElementById('admin-panel').style.display = 'block';
+            updateHeaderColor(session.color);
+            startApp(); 
+        }
+
+        function request(url) {
+            const s = document.createElement('script');
+            s.src = url + (url.includes('?') ? '&' : '?') + "t=" + Date.now();
+            document.body.appendChild(s);
+            s.onload = () => s.remove();
+        }
+        
+        function showToast(text, color = "var(--sys-green)") {
+            const t = document.getElementById('toast');
+            t.innerText = text;
+            t.style.backgroundColor = color;
+            t.className = "show";
+            setTimeout(() => { t.className = t.className.replace("show", ""); }, 2000);
+        }
+
+        function updateHeaderColor(color) {
+            const hDiv = document.getElementById('header-pfp');
+            if(color) hDiv.style.borderColor = color;
+            const icon = hDiv.querySelector('.material-icons');
+            if(icon && color) icon.style.color = color;
+        }
+
+        function openMyProfile() { if(session) openProfile(session.user); }
+        function openProfile(name) { request(`${API}/get_profile?target=${encodeURIComponent(name)}&cb=renderProfile`); }
+        
+        let viewingProfileName = null;
+
+        function renderProfile(data) {
+            if(!data.success && data.success !== undefined) return;
+            viewingProfileName = data.username;
+            const isAdmin = data.level >= 100 || data.isAdmin;
+            const levelVal = document.getElementById('p-level');
+            const isMe = session && (data.username === session.user);
+
+            const avatarDiv = document.getElementById('p-avatar-display');
+            avatarDiv.style.borderColor = data.color || 'var(--ice)';
+            const avatarIcon = avatarDiv.querySelector('.material-icons');
+            avatarIcon.style.color = data.color || '#fff';
+
+            // VERIFIED BADGE IN HEADER
+            let verifiedBadge = '';
+            if(data.isVerified) {
+                verifiedBadge = '<span class="material-icons" style="font-size:18px; vertical-align:middle; color:var(--sys-green); margin-left:5px;">verified</span>';
+            }
+
+            if(isAdmin) {
+                document.getElementById('p-name').innerHTML = `${data.username.split('#')[0]} ${verifiedBadge} <span class="material-icons" style="font-size:24px; vertical-align:middle; color:var(--sys-red);">gavel</span>`;
+                document.getElementById('p-custom-status').innerHTML = `<span class="leader-text">LEADER</span>`;
+                levelVal.innerText = "∞";
+                document.getElementById('p-xp-fill').style.width = "100%";
+            } else {
+                document.getElementById('p-name').innerHTML = `${data.username} ${verifiedBadge}`;
+                document.getElementById('p-custom-status').innerText = data.customStatus;
+                levelVal.innerText = data.level;
+                const xpPercent = (data.xp / data.xpNeeded) * 100;
+                document.getElementById('p-xp-fill').style.width = xpPercent + "%";
+            }
+            
+            const starsTxt = "★".repeat(Math.round(parseFloat(data.ratingAvg || 0))) + "☆".repeat(5 - Math.round(parseFloat(data.ratingAvg || 0)));
+            document.getElementById('p-stars').innerText = `${starsTxt} (${data.ratingAvg || '0.0'}) | ${data.ratingCount} Reviews`;
+
+            document.getElementById('p-name').style.color = data.color;
+            document.getElementById('p-msgs').innerText = data.messages;
+            document.getElementById('p-joined').innerText = data.joinedAt;
+            
+            const bioDisplay = document.getElementById('p-bio-display');
+            const bioEdit = document.getElementById('p-bio-edit');
+            const actBtn = document.getElementById('p-action-btn');
+            const editSection = document.getElementById('p-edit-section');
+            const colorPicker = document.getElementById('p-color-picker');
+            const addBtn = document.getElementById('p-add-friend-btn');
+            const blkBtn = document.getElementById('p-block-btn');
+            const rateUi = document.getElementById('rate-ui');
+            const adminTrust = document.getElementById('admin-trust-box');
+
+            // PRE-FILL VERIFIED CHECKBOX IF USER IS VERIFIED
+            if(session.isAdmin) {
+                document.getElementById('verify-check').checked = data.isVerified;
+            }
+
+            request(`${API}/get_reviews?target=${encodeURIComponent(data.username)}&cb=renderReviews`);
+
+            if (isMe) {
+                bioDisplay.style.display = 'none'; bioEdit.style.display = 'block'; editSection.style.display = 'block'; 
+                bioEdit.value = data.bio; colorPicker.value = data.color || "#ffffff";
+                addBtn.style.display = 'none'; blkBtn.style.display = 'none'; rateUi.style.display = 'none'; adminTrust.style.display = 'none';
+                actBtn.innerText = "SAVE CHANGES";
+                actBtn.onclick = () => {
+                    const newBio = document.getElementById('p-bio-edit').value;
+                    const newColor = document.getElementById('p-color-picker').value;
+                    request(`${API}/update_profile_safe?user=${encodeURIComponent(session.user)}&bio=${encodeURIComponent(newBio)}&color=${encodeURIComponent(newColor)}&cb=profileUpdateCB`);
+                };
+            } else { 
+                bioDisplay.style.display = 'block'; bioEdit.style.display = 'none'; editSection.style.display = 'none';
+                bioDisplay.innerText = data.bio;
+                addBtn.style.display = 'inline-block'; blkBtn.style.display = 'inline-block'; rateUi.style.display = 'block';
+                
+                if(session.isAdmin) adminTrust.style.display = 'block';
+                else adminTrust.style.display = 'none';
+
+                addBtn.innerText = myFriends.includes(data.username) ? "Friends ✔" : "+Add Friend";
+                if(pendingRequests.includes(data.username)) addBtn.innerText = "Accept Request";
+                
+                blkBtn.innerText = myBlocked.includes(data.username) ? "Unblock" : "Block";
+                actBtn.innerText = "MESSAGE"; 
+                actBtn.onclick = () => { startDM(data.username); closeProfile(); }; 
+            }
+            document.getElementById('profile-overlay').style.display = 'flex';
+        }
+
+        function renderReviews(list) {
+            const container = document.getElementById('p-review-list');
+            if(!list || list.length === 0) {
+                container.innerHTML = '<div style="color:#666; text-align:center;">No reviews yet.</div>';
+                return;
+            }
+            container.innerHTML = list.map(r => {
+                const s = "★".repeat(r.stars);
+                const delBtn = (session && session.isAdmin) ? `<span class="material-icons review-del-btn" onclick="deleteReview('${r._id}')">delete</span>` : '';
+                
+                const dateObj = new Date(r.date);
+                const dateStr = dateObj.toLocaleDateString() + ' ' + dateObj.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                
+                // VERIFIED BADGE IN REVIEW
+                let verifiedBadge = '';
+                let verifiedClass = '';
+                if(r.isVerified) {
+                    verifiedBadge = '<span class="material-icons" style="font-size:12px; vertical-align:middle; color:var(--sys-green); margin-left:5px;">verified_user</span> <span style="font-size:10px; color:var(--sys-green); font-weight:bold;">TRUSTED BY ADMIN</span>';
+                    verifiedClass = 'verified';
+                }
+
+                return `<div class="review-item ${verifiedClass}">
+                    ${delBtn}
+                    <div>
+                        <span class="review-author">${r.author}</span> <span style="color:var(--sys-yellow)">${s}</span> ${verifiedBadge}
+                    </div>
+                    <div style="margin-top:2px; color:#ddd;">${r.text}</div>
+                    <div style="font-size:9px; color:#666; margin-top:4px; text-align:right;">${dateStr}</div>
+                </div>`;
+            }).join('');
+        }
+
+        function setRating(n) {
+            document.getElementById('rating-val').value = n;
+            const stars = document.querySelectorAll('.star-input span');
+            stars.forEach((s, idx) => {
+                if(idx < n) s.classList.add('selected');
+                else s.classList.remove('selected');
+            });
+        }
+        
+        // --- SECURE SUBMIT RATING (GET password from local session or input) ---
+        // Since we don't store password in session object from server response anymore,
+        // we rely on what was stored during login. 
+        // NOTE: This assumes 'session.pass' is available. If not (due to security fix), 
+        // the user might need to re-login or we need to prompt.
+        // For this specific iteration, we assume the user just logged in and session has it locally.
+        
+        function submitRating() {
+            if(!session) return;
+            const val = document.getElementById('rating-val').value;
+            const txt = document.getElementById('rating-text').value;
+            if(val == "0") return alert("Please select stars");
+            if(!viewingProfileName) return;
+
+            const isVerified = document.getElementById('verify-check').checked;
+            document.getElementById('submit-rate-btn').innerText = "SENDING...";
+            
+            // We use session.pass here. If it's undefined (because of the security update),
+            // this will fail. BUT: The authCB below sets the password into local storage manually now.
+            const url = `${API}/rate_user?user=${encodeURIComponent(session.user)}&pass=${encodeURIComponent(session.pass)}&target=${encodeURIComponent(viewingProfileName)}&stars=${val}&text=${encodeURIComponent(txt)}&verified=${isVerified}&cb=rateCB`;
+            request(url);
+        }
+        
+        window.rateCB = function(res) {
+            document.getElementById('submit-rate-btn').innerText = "SUBMIT REVIEW";
+            if(res.success) {
+                showToast("REVIEW SENT");
+                document.getElementById('rating-text').value = ""; 
+                // Don't reset checkbox immediately so admin sees state, but usually good to reset
+                // document.getElementById('verify-check').checked = false; 
+                setRating(0); 
+                if(viewingProfileName) openProfile(viewingProfileName); 
+            } else {
+                alert(res.msg);
+            }
+        };
+        
+        function deleteReview(id) {
+            if(!confirm("Delete this review?")) return;
+            request(`${API}/delete_review?id=${id}&user=${encodeURIComponent(session.user)}&pass=${encodeURIComponent(session.pass)}&cb=delReviewCB`);
+        }
+        function delReviewCB(r) {
+            if(r.success) {
+                showToast("REVIEW DELETED");
+                if(viewingProfileName) openProfile(viewingProfileName); 
+            } else { alert(r.msg); }
+        }
+
+        function friendFromProfile() {
+            if(!viewingProfileName) return;
+            if(myFriends.includes(viewingProfileName)) return;
+            
+            document.getElementById('p-add-friend-btn').innerText = "Sending...";
+            
+            const url = `${API}/friend_request?user=${encodeURIComponent(session.user)}&pass=${encodeURIComponent(session.pass)}&targetName=${encodeURIComponent(viewingProfileName)}&action=send`;
+            request(url);
+            
+            setTimeout(() => { showToast("REQUEST SENT"); }, 500);
+        }
+        
+        function blockFromProfile() {
+            if(!viewingProfileName) return;
+            if(myBlocked.includes(viewingProfileName)) {
+                unblockUser(viewingProfileName);
+                document.getElementById('p-block-btn').innerText = "Block";
+            } else {
+                blockUser(viewingProfileName);
+                document.getElementById('p-block-btn').innerText = "Unblock";
+            }
+        }
+
+        function profileUpdateCB(data) {
+            if(data.success) {
+                showToast("SETTINGS SAVED", "var(--sys-green)");
+                if(data.color) { session.color = data.color; localStorage.setItem(storageKey, JSON.stringify(session)); updateHeaderColor(data.color); }
+                closeProfile();
+                setTimeout(() => location.reload(), 500);
+            } else { showToast("ERROR: " + data.msg, "var(--sys-red)"); }
+        }
+
+        function closeProfile() { document.getElementById('profile-overlay').style.display = 'none'; viewingProfileName = null; }
+        function openSellModal() { document.getElementById('sell-modal').style.display = 'flex'; }
+        function closeSellModal() { document.getElementById('sell-modal').style.display = 'none'; }
+        function setListingType(t) { listingType = t; document.getElementById('type-wts').className = (t==='WTS'?'type-btn active-wts':'type-btn'); document.getElementById('type-wtb').className = (t==='WTB'?'type-btn active-wtb':'type-btn'); }
+        function toggleTheme() { currentThemeIdx = (currentThemeIdx + 1) % themes.length; document.body.className = themes[currentThemeIdx]; localStorage.setItem('sz_theme_idx', currentThemeIdx); }
+        
+        function sendTyping() { if(!session) return; request(`${API}/typing?user=${encodeURIComponent(session.user)}&room=${encodeURIComponent(currentRoom)}`); }
+        
+        function triggerGlobalAlert() { 
+            const msg = prompt("Global Alert Message:"); 
+            if(msg) request(`${API}/send_safe?user=${encodeURIComponent(session.user)}&pass=${encodeURIComponent(session.pass)}&text=${encodeURIComponent('/alert ' + msg)}&room=${currentRoom}`); 
+        }
+
+        function checkNameAvailability() {
+            if (currentAuthMode === 'login') return;
+            const u = document.getElementById('l-user').value.trim(); 
+            if(u.length===0) return;
+            request(`${API}/auth?mode=check&user=${encodeURIComponent(u)}&cb=checkCB`); 
+        }
+
+        function checkCB(r) { const s = document.getElementById('name-status'); if(r.isBanned) { localStorage.setItem(banKey, 'true'); location.reload(); return; } if(!r.valid) { s.innerText="✖ Invalid"; s.style.color="orange"; } else if(r.taken) { s.innerText="✖ Taken"; s.style.color="var(--sys-red)"; } else { s.innerText="✔ Available"; s.style.color="var(--sys-green)"; } }
+        
+        function showRegUI() { 
+            currentAuthMode = 'register';
+            document.getElementById('auth-title').innerText="SIGN UP"; 
+            document.getElementById('confirm-box').style.display = 'block'; 
+            document.getElementById('btn-login').innerText="CREATE ACCOUNT";
+            document.getElementById('toggle-auth').innerText="Back to Login"; 
+            document.getElementById('toggle-auth').onclick = showLoginUI; 
+        }
+        
+        function showLoginUI() { 
+            currentAuthMode = 'login';
+            document.getElementById('auth-title').innerText="LOGIN"; 
+            document.getElementById('confirm-box').style.display = 'none'; 
+            document.getElementById('btn-login').innerText="LOGIN";
+            document.getElementById('toggle-auth').innerText="Create Account"; 
+            document.getElementById('toggle-auth').onclick = showRegUI; 
+        }
+        
+        function authAction() { auth(currentAuthMode); }
+        function auth(mode) { 
+            const u = document.getElementById('l-user').value.trim(), p = document.getElementById('l-pass').value.trim(); 
+            let url = `${API}/auth?mode=${mode}&user=${encodeURIComponent(u)}&pass=${encodeURIComponent(p)}&cb=authCB`; 
+            if(mode === 'register') {
+                const pc = document.getElementById('l-pass-confirm').value.trim();
+                if(p !== pc) { document.getElementById('auth-err').innerText = "Passwords do not match"; return; }
+                url += `&passConfirm=${encodeURIComponent(pc)}`; 
+            }
+            request(url); 
+        }
+        
+        function authCB(r) { 
+            if(r.isBanned) { 
+                if(r.banExpires) {
+                    handleBanTimer(r.banExpires);
+                } else {
+                     localStorage.setItem(banKey, 'true'); document.getElementById('ban-overlay').style.display = 'flex';
+                }
+                return;
+            } 
+            
+            if(r.success) { 
+                if(r.msg === 'Created') { alert("Account created! You can now login."); showLoginUI(); } 
+                else { 
+                    // SECURITY FIX: MANUALLY ADD PASSWORD TO SESSION OBJECT
+                    // BECAUSE SERVER DOES NOT SEND IT BACK
+                    const passInput = document.getElementById('l-pass').value.trim();
+                    r.pass = passInput;
+                    
+                    session = r; 
+                    localStorage.setItem(storageKey, JSON.stringify(r)); 
+                    location.reload(); 
+                } 
+            } else { document.getElementById('auth-err').innerText = r.msg || "Invalid credentials"; } 
+        }
+
+        function openMessenger() { document.getElementById('social-overlay').style.display = 'flex'; renderSocialList(); }
+        function closeMessenger() { document.getElementById('social-overlay').style.display = 'none'; }
+
+        function switchSocialTab(tab) {
+            currentSocialTab = tab;
+            document.querySelectorAll('.s-tab').forEach(t => t.classList.remove('active'));
+            if(tab === 'friends') document.querySelectorAll('.s-tab')[0].classList.add('active');
+            if(tab === 'requests') document.querySelectorAll('.s-tab')[1].classList.add('active');
+            if(tab === 'blocked') document.querySelectorAll('.s-tab')[2].classList.add('active');
+            document.getElementById('view-friends').classList.add('hidden');
+            document.getElementById('view-requests').classList.add('hidden');
+            document.getElementById('view-blocked').classList.add('hidden');
+            document.getElementById('view-' + tab).classList.remove('hidden');
+            renderSocialList();
+        }
+
+        function sendFriendRequest(targetOverride = null) {
+            const name = targetOverride || document.getElementById('add-friend-in').value.trim();
+            if(!name) return;
+            if(name === session.user) return alert("You cannot add yourself.");
+            request(`${API}/friend_request?user=${encodeURIComponent(session.user)}&pass=${encodeURIComponent(session.pass)}&targetName=${encodeURIComponent(name)}&action=send`);
+            showToast("REQUEST SENT");
+            if(!targetOverride) document.getElementById('add-friend-in').value = "";
+        }
+
+        function acceptRequest(name) {
+             request(`${API}/friend_request?user=${encodeURIComponent(session.user)}&pass=${encodeURIComponent(session.pass)}&targetName=${encodeURIComponent(name)}&action=accept`);
+             showToast("ACCEPTED");
+             pendingRequests = pendingRequests.filter(u => u !== name);
+             myFriends.push(name);
+             renderSocialList();
+        }
+
+        function declineRequest(name) {
+             request(`${API}/friend_request?user=${encodeURIComponent(session.user)}&pass=${encodeURIComponent(session.pass)}&targetName=${encodeURIComponent(name)}&action=decline`);
+             pendingRequests = pendingRequests.filter(u => u !== name);
+             renderSocialList();
+        }
+
+        function removeFriend(name) {
+            if(confirm("Remove " + name + " from friends?")) {
+                 request(`${API}/friend_request?user=${encodeURIComponent(session.user)}&pass=${encodeURIComponent(session.pass)}&targetName=${encodeURIComponent(name)}&action=remove`);
+                 myFriends = myFriends.filter(n => n !== name);
+                 renderSocialList();
+            }
+        }
+
+        function blockUser(name) {
+            if(!myBlocked.includes(name)) {
+                if(name === session.user) return;
+                myBlocked.push(name);
+                localStorage.setItem('sz_blocked_list', JSON.stringify(myBlocked));
+                showToast("USER BLOCKED", "var(--sys-red)");
+                renderSocialList();
+                loadMsgs(); 
+            }
+        }
+
+        function unblockUser(name) {
+            myBlocked = myBlocked.filter(n => n !== name);
+            localStorage.setItem('sz_blocked_list', JSON.stringify(myBlocked));
+            showToast("USER UNBLOCKED");
+            renderSocialList();
+            loadMsgs();
+        }
+
+        function renderSocialList() {
+            const fList = document.getElementById('friends-list-container');
+            const rList = document.getElementById('requests-list-container');
+            const bList = document.getElementById('blocked-list-container');
+
+            if(currentSocialTab === 'friends') {
+                if(myFriends.length === 0) fList.innerHTML = '<div style="text-align:center; color:#444; margin-top:30px;">No friends added.</div>';
+                else fList.innerHTML = myFriends.map(f => `<div class="user-list-item"><div class="u-info"><span class="material-icons" style="font-size:30px; color:var(--sys-green);">account_circle</span><span style="font-weight:bold; color:white;">${f}</span></div><div class="u-actions"><button class="act-btn btn-msg" onclick="startDM('${f}'); closeMessenger();"><span class="material-icons">chat</span></button><button class="act-btn btn-block" onclick="blockUser('${f}')"><span class="material-icons">block</span></button><button class="act-btn btn-del" onclick="removeFriend('${f}')"><span class="material-icons">delete</span></button></div></div>`).join('');
+            } 
+            else if(currentSocialTab === 'requests') {
+                 if(pendingRequests.length === 0) rList.innerHTML = '<div style="text-align:center; color:#444; margin-top:30px;">No pending requests.</div>';
+                 else rList.innerHTML = pendingRequests.map(r => `<div class="user-list-item"><div class="u-info"><span class="material-icons" style="font-size:30px; color:var(--sys-yellow);">person_add</span><span style="font-weight:bold; color:white;">${r}</span></div><div class="u-actions"><button class="act-btn req-btn-acc" onclick="acceptRequest('${r}')">ACCEPT</button><button class="act-btn req-btn-dec" onclick="declineRequest('${r}')">DECLINE</button></div></div>`).join('');
+            }
+            else {
+                if(myBlocked.length === 0) bList.innerHTML = '<div style="text-align:center; color:#444; margin-top:30px;">No blocked users.</div>';
+                else bList.innerHTML = myBlocked.map(b => `<div class="user-list-item"><div class="u-info"><span class="material-icons" style="font-size:30px; color:var(--sys-red);">block</span><span style="font-weight:bold; color:#888; text-decoration:line-through;">${b}</span></div><div class="u-actions"><button class="act-btn btn-del" style="width:auto; padding:0 10px; color:white;" onclick="unblockUser('${b}')">UNBLOCK</button></div></div>`).join('');
+            }
+        }
+
+        function startDM(name) { 
+            isDM = true; dmTarget = name; closeMessenger(); 
+            const pair = [session.user, dmTarget].sort();
+            const dmRoomId = "DM_" + pair[0] + "_" + pair[1];
+            document.getElementById('active-dm-tag').innerText = "DM: "+name.split('#')[0]; 
+            document.getElementById('active-dm-tag').classList.remove('hidden'); 
+            document.querySelectorAll('.room-btn').forEach(b => b.classList.remove('active')); 
+            document.getElementById('active-dm-tag').classList.add('active'); 
+            currentRoom = dmRoomId;
+            loadMsgs(); 
+        }
+        
+        function switchRoom(n, el) { 
+            isDM = false; dmTarget = null; currentRoom = n; 
+            document.getElementById('active-dm-tag').classList.add('hidden'); 
+            document.querySelectorAll('.room-btn').forEach(b => b.classList.remove('active')); 
+            el.classList.add('active'); 
+            const dot = document.getElementById('dot-'+n.replace(/\s+/g, '-'));
+            if(dot) dot.style.display='none'; 
+            document.getElementById('open-sell-btn').style.display = (n==='Buy & Sell'?'block':'none'); 
+            document.getElementById('msg-in').placeholder=(n==='Buy & Sell'?"List item (+)":"Write message..."); 
+            loadMsgs(); 
+        }
+
+        function deleteMsg(id) { if(session.isAdmin || confirm("Delete this message?")) { request(`${API}/delete?id=${id}&user=${encodeURIComponent(session.user)}&pass=${encodeURIComponent(session.pass)}`); setTimeout(loadMsgs, 300); } }
+        
+        // FIXED PREPARE REPLY (NOW WITH COLOR)
+        function prepareReply(u, text, color) { 
+            replyData = { user: u, text: text, color: color }; 
+            document.getElementById('reply-user').innerText = u; 
+            document.getElementById('reply-preview').style.display = 'flex'; 
+            document.getElementById('msg-in').focus(); 
+        }
+        
+        function cancelReply() { replyData = null; document.getElementById('reply-preview').style.display = 'none'; }
+        
+        function submitListing() { 
+            const t = document.getElementById('sell-title').value.trim(), p = document.getElementById('sell-price').value.trim(), d = document.getElementById('sell-desc').value.trim(); 
+            if(!t || !p) return alert("Missing info"); 
+            const m = `$$MARKET$$|${listingType}|${t}|${p}|${d}`; 
+            request(`${API}/send_safe?user=${encodeURIComponent(session.user)}&pass=${encodeURIComponent(session.pass)}&text=${encodeURIComponent(m)}&room=${encodeURIComponent(currentRoom)}`); 
+            closeSellModal(); 
+            setTimeout(loadMsgs, 300); 
+        }
+
+        function displayMessages(d) {
+            const chat = document.getElementById('chat'); if(!Array.isArray(d)) return;
+            const isAtBottom = chat.scrollHeight - chat.scrollTop <= chat.clientHeight + 100;
+
+            let combined = [...d];
+            localHelpMessages.forEach(h => combined.push(h));
+            // SMART SORTING: Use Mongo ID timestamp for server msgs, local Date for local msgs
+            const getTimestamp = (m) => {
+                if(m.tempId) return parseInt(m.tempId);
+                if(m._id) return parseInt(m._id.substring(0, 8), 16) * 1000; 
+                return 0;
+            };
+            combined.sort((a, b) => getTimestamp(a) - getTimestamp(b));
+
+            // DM HEADER CHECK
+            let banner = "";
+            if(isDM && dmTarget && !myFriends.includes(dmTarget)) {
+                banner = `<div class="dm-req-banner">⚠️ Message Request: You are not friends with ${dmTarget.split('#')[0]}</div>`;
+            }
+
+            const html = combined.map(m => {
+                if(myBlocked.includes(m.user)) return '';
+
+                if(m.isHelp) {
+                    return `<div class="chat-row other">
+                        <div class="msg system-help-msg">
+                            <div class="sys-header">🛑 ADMIN COMMANDS</div>
+                            <div class="cmd-list">
+                                <div class="cmd-row"><span>/alert [msg]</span> <span>Global Red Alert</span></div>
+                                <div class="cmd-row"><span>/clear</span> <span>Clear Room</span></div>
+                                <div class="cmd-row"><span>/ban [name] [min]</span> <span>Temp Ban (0... = hours)</span></div>
+                                <div class="cmd-row"><span>/ban [name] 1000</span> <span>Perm Ban</span></div>
+                                <div class="cmd-row"><span>/ipban [name]</span> <span>Perm IP Ban</span></div>
+                                <div class="cmd-row"><span>/unban [name]</span> <span>Unban User</span></div>
+                                <div class="cmd-row"><span>/reset [reason]</span> <span>Wipe Server</span></div>
+                            </div>
+                        </div>
+                    </div>`;
+                }
+
+                const isSystem = m.user === "SYSTEM";
+                const isMe = session && m.user === session.user;
+                const isAdminJoin = isSystem && m.text.includes("ADMIN IS HERE");
+
+                if(isSystem) return `<div class="sys-small ${isAdminJoin ? 'leader-text' : ''}" style="color:${m.color} !important;">${m.text}</div>`;
+
+                if(m.text === '$$ADMIN_DEL$$') {
+                    return `<div class="chat-row ${isMe?'me':'other'}"><div class="msg" style="background:rgba(255,0,0,0.1); border:1px solid rgba(255,0,0,0.2); color:#ff5555; font-style:italic;">⛔ Deleted by Admin</div></div>`;
+                }
+                if(m.text === '$$USER_DEL$$') {
+                    return `<div class="chat-row ${isMe?'me':'other'}"><div class="msg" style="background:rgba(255,255,255,0.05); color:#666; font-style:italic;">🗑️ This message was deleted</div></div>`;
+                }
+
+                if(m.text.includes("$$MARKET$$")) {
+                    const p = m.text.split('|');
+                    const isWTS = p[1] === 'WTS';
+                    const contactLabel = isWTS ? "CONTACT SELLER" : "CONTACT BUYER";
+                    return `<div class="product-card" style="border-left: 4px solid ${isWTS ? 'var(--sys-green)' : 'var(--sys-red)'}"><div class="card-tag ${isWTS ? 'tag-wts' : 'tag-wtb'}">${p[1]}</div><span class="card-title">${p[2]}</span><span class="card-price-tag">${p[3]}</span><p class="card-desc">${p[4] || 'No description provided.'}</p><div class="seller-info"><span class="material-icons" style="font-size:14px;">person</span><span style="color:${m.color}">${m.user}</span></div><button class="market-contact-btn" onclick="startDM('${m.user}')"><span class="material-icons" style="font-size:16px;">forum</span> ${contactLabel}</button>${session.isAdmin ? `<div class="card-del-btn" onclick="deleteMsg('${m._id}')"><span class="material-icons" style="font-size:18px;">delete</span></div>` : ''}</div>`;
+                }
+
+                // ESCAPE TEXT FOR JS CALL
+                const safeText = m.text.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                
+                // VERIFIED ICON IN CHAT
+                let vBadge = "";
+                if(m.isVerified) {
+                    vBadge = '<span class="material-icons" style="font-size:12px; vertical-align:middle; color:var(--sys-green); margin-left:3px;">verified</span>';
+                }
+
+                return `<div class="chat-row ${isMe?'me':'other'}">
+                    ${!isMe ? `<div class="chat-avatar" onclick="openProfile('${m.user}')" style="border-color:${m.color}"><span class="material-icons" style="color:${m.color}">person</span></div>` : ''}
+                    <div class="msg ${isMe?'me':''}" style="border-${isMe?'right':'left'}-color:${m.color}">
+                        ${!session.isAdmin && isMe ? `<span class="del-x" onclick="deleteMsg('${m._id}')">×</span>` : ''}
+                        ${session.isAdmin ? `<span class="del-x" onclick="deleteMsg('${m._id}')">×</span>` : ''}
+                        ${!isMe ? `<span class="material-icons reply-btn" onclick="prepareReply('${m.user}', '${safeText}', '${m.color}')" style="position:absolute; right:-25px; top:50%; transform:translateY(-50%); color:#666; cursor:pointer; font-size:16px;">reply</span>` : ''}
+                        <div style="font-size:9px; opacity:0.6">${m.time}</div>
+                        <b style="color:${m.color}; cursor:pointer" onclick="openProfile('${m.user}')">${m.user}</b>${vBadge}<br>
+                        <span>${m.text}</span>
+                    </div>
+                </div>`;
+            }).join('');
+
+            chat.innerHTML = banner + html;
+
+            if(isAtBottom) chat.scrollTop = chat.scrollHeight;
+        }
+
+        function send() { 
+            let t = document.getElementById('msg-in').value.trim(); 
+            if(!t) return; 
+            
+            if (t.toLowerCase() === '/help' && session.isAdmin) { 
+                localHelpMessages.push({ isHelp: true, tempId: Date.now().toString() }); 
+                // Refresh local view without clearing server messages
+                displayMessages(currentMsgData || []);
+                document.getElementById('msg-in').value = ""; 
+                return; 
+            }
+            
+            if (t.toLowerCase() === '/clear' && session.isAdmin) { localHelpMessages = []; }
+
+            // NEW ROOM PROTECTION CLIENT SIDE TOO
+            if(currentRoom === 'News & Updates' && !session.isAdmin) {
+                showToast("ADMINS ONLY!", "var(--sys-red)");
+                return;
+            }
+
+            if(replyData) {
+                const shortTxt = replyData.text.length > 40 ? replyData.text.substring(0, 40) + '...' : replyData.text;
+                // INJECT COLOR DIRECTLY
+                t = `<div style="border-left:2px solid ${replyData.color || '#fff'}; padding-left:8px; margin-bottom:5px; font-size:11px; color:#aaa; font-style:italic;">Replying to <span style="color:${replyData.color || '#fff'}; font-weight:bold;">@${replyData.user}</span>:<br>"${shortTxt}"</div>${t}`;
+                cancelReply();
+            }
+
+            request(`${API}/send_safe?user=${encodeURIComponent(session.user)}&pass=${encodeURIComponent(session.pass)}&text=${encodeURIComponent(t)}&room=${encodeURIComponent(currentRoom)}`); 
+            document.getElementById('msg-in').value=""; 
+            setTimeout(loadMsgs,300); 
+        }
+
+        // Global var to store current message data for local updates (like /help)
+        let currentMsgData = [];
+
+        function loadMsgs() { request(`${API}/messages_jsonp?room=${encodeURIComponent(currentRoom)}&callback=handleMsgData`); }
+        window.handleMsgData = function(d) { window.currentMsgData = d; displayMessages(d); };
+        
+        function startApp() { 
+            loadMsgs(); 
+            request(`${API}/check_updates?user=${encodeURIComponent(session?session.user:'')}&room=${currentRoom}&callback=initResetId`);
+            setInterval(() => { if(localStorage.getItem(banKey)!=='true') loadMsgs(); request(`${API}/check_updates?user=${encodeURIComponent(session?session.user:'')}&room=${currentRoom}&callback=updateBadges`); }, 1500); 
+        }
+        
+        function pollLoginUpdates() { if(!session) { request(`${API}/check_updates?callback=updateLoginUI`); setTimeout(pollLoginUpdates, 2000); } }
+        function updateLoginUI(d) { document.getElementById('auth-online-counter').innerText = d.onlineCount + "/150"; }
+        function initResetId(d) { if(d.resetTrigger) currentResetId = d.resetTrigger; }
+
+        function updateBadges(d) {
+            if(d.friends) myFriends = d.friends;
+            if(d.requests) pendingRequests = d.requests;
+
+            let totalNotifs = 0;
+            if(pendingRequests && pendingRequests.length > 0) { totalNotifs += pendingRequests.length; document.getElementById('req-badge').innerText = pendingRequests.length; document.getElementById('req-badge').style.display = 'inline-block'; } 
+            else { document.getElementById('req-badge').style.display = 'none'; }
+
+            let hasUnreadDM = false;
+            for(let r in d.counts) {
+                if(r.startsWith("DM_") && r.includes(session.user)) {
+                    if(r !== currentRoom) { const count = d.counts[r]; if(lastMsgCounts[r] !== undefined && count > lastMsgCounts[r]) hasUnreadDM = true; lastMsgCounts[r] = count; }
+                }
+            }
+            if(hasUnreadDM) totalNotifs++;
+            const globalBadge = document.getElementById('global-badge');
+            if(totalNotifs > 0) { globalBadge.innerText = totalNotifs > 9 ? "!" : totalNotifs; globalBadge.classList.add('active'); } 
+            else { globalBadge.classList.remove('active'); }
+
+            if(d.resetTrigger && currentResetId && d.resetTrigger !== currentResetId) { if(!session.isAdmin) { logout(d.resetReason || "SERVER RESET / UPDATE"); return; } else { currentResetId = d.resetTrigger; } }
+            
+            // BAN HANDLING
+            if(d.isBanned) { 
+                 if(d.banExpires > 0) {
+                     handleBanTimer(d.banExpires);
+                 } else {
+                     localStorage.setItem(banKey, 'true'); document.getElementById('ban-overlay').style.display = 'flex'; 
+                 }
+                 return; 
+            }
+            else if(localStorage.getItem(banKey) === 'true') { localStorage.removeItem(banKey); location.reload(); }
+
+            const alertBox = document.getElementById('global-announcement');
+            if(d.globalAlert) { alertBox.innerText = d.globalAlert; alertBox.style.display = 'block'; } else { alertBox.style.display = 'none'; }
+
+            document.getElementById('header-online-counter').innerText = d.onlineCount + "/150";
+            
+            const ty = document.getElementById('typing-indicator');
+            if(d.typingUser && d.typingUser !== session.user) { 
+                ty.style.display = 'flex'; 
+                ty.innerText = d.typingUser + " is typing...";
+            } else {
+                ty.style.display = 'none';
+            }
+
+            for(let r in d.counts) { if(r !== currentRoom && !r.startsWith("DM_") && lastMsgCounts[r] !== undefined && d.counts[r] > lastMsgCounts[r]) { const dot = document.getElementById('dot-'+r.replace(/\s+/g, '-')); if(dot) dot.style.display='block'; } lastMsgCounts[r] = d.counts[r]; }
+        }
+        
+        function handleBanTimer(expires) {
+            localStorage.setItem(banKey, 'true'); 
+            document.getElementById('ban-overlay').style.display = 'flex';
+            
+            if(expires > Date.now() + 2000000000000) {
+                document.getElementById('ban-timer').innerText = "PERMANENTLY BANNED";
+            } else {
+                if(banInterval) clearInterval(banInterval);
+                banInterval = setInterval(() => {
+                    const diff = expires - Date.now();
+                    if(diff <= 0) {
+                        clearInterval(banInterval);
+                        location.reload(); 
+                    } else {
+                        const h = Math.floor(diff / 3600000).toString().padStart(2,'0');
+                        const m = Math.floor((diff % 3600000) / 60000).toString().padStart(2,'0');
+                        const s = Math.floor((diff % 60000) / 1000).toString().padStart(2,'0');
+                        document.getElementById('ban-timer').innerText = `Lifted in: ${h}:${m}:${s}`;
+                    }
+                }, 1000);
+            }
+        }
+
+        function logout(reason = "MANUAL LOGOUT") { 
+            if(session) request(`${API}/logout_notify?user=${encodeURIComponent(session.user)}&room=${encodeURIComponent(currentRoom)}`); 
+            localStorage.setItem('sz_reset_reason', reason); localStorage.removeItem(storageKey); location.reload(); 
+        }
+        document.getElementById('msg-in').onkeypress = (e) => { if(e.key === "Enter") send(); };
+    </script>
+</body>
+</html>
